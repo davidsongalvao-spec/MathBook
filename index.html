@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathBook ✏️ Treino de Matemática</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & ROOT ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #fefcf0;
+  --line: #cfe0f8;
+  --margin: #f7b0b0;
+  --ink: #1a1a2e;
+  --ink2: #5a5a7a;
+  --red: #e63946;
+  --green: #3a8f66;
+  --blue: #1c6fa5;
+  --orange: #f4845f;
+  --yellow: #ffd166;
+  --purple: #7b5ea7;
+  --lh: 32px; /* line height */
+}
+
+body {
+  background: #d9d0c5;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, #ccc4b4 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, #c6bcad 0%, transparent 55%);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 12px;
+  font-family: 'Kalam', cursive;
+}
+
+/* ========== NOTEBOOK WRAPPER ========== */
+.wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 820px;
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 3px 3px 16px rgba(0,0,0,.28), 10px 8px 40px rgba(0,0,0,.18);
+}
+
+/* ========== SPIRAL BINDING ========== */
+.binding {
+  width: 46px;
+  min-height: 100%;
+  background: linear-gradient(180deg, #8a7050 0%, #6a5030 40%, #8a7050 100%);
+  border-radius: 4px 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 0 28px;
+  gap: 30px;
+  position: relative;
+  z-index: 5;
+  box-shadow: inset -4px 0 10px rgba(0,0,0,.22);
+  flex-shrink: 0;
+}
+
+.ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ddb86a, #8a6030);
+  border: 3px solid #c09050;
+  box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 1px 3px rgba(255,255,255,.2);
+  position: relative;
+}
+.ring::after {
+  content: '';
+  position: absolute;
+  left: -7px; right: -7px;
+  top: 50%; height: 4px;
+  background: #7a5a28;
+  transform: translateY(-50%);
+  border-radius: 2px;
+}
+
+/* ========== NOTEBOOK PAGE ========== */
+.notebook {
+  flex: 1;
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(
+      transparent,
+      transparent calc(var(--lh) - 1px),
+      var(--line) calc(var(--lh) - 1px),
+      var(--line) var(--lh)
+    );
+  border-radius: 0 10px 10px 0;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+/* Red margin line */
+.notebook::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 62px;
+  width: 2px; height: 100%;
+  background: var(--margin);
+  opacity: .7;
+  z-index: 1;
+}
+
+/* ========== HEADER ========== */
+.hdr {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-family: 'Caveat', cursive;
+  font-size: 2rem; font-weight: 700;
+  color: var(--blue);
+  letter-spacing: -.5px;
+}
+.logo em { color: var(--red); font-style: normal; }
+
+.hdr-score {
+  display: flex; gap: 14px;
+  font-size: .95rem; font-weight: 600;
+}
+.hs-ok  { color: var(--green); }
+.hs-err { color: var(--red); }
+.hs-str { color: var(--orange); }
+
+/* ========== OPERATION TABS ========== */
+.tabs {
+  position: relative; z-index: 2;
+  display: flex; overflow-x: auto;
+  padding: 0 14px;
+  border-bottom: 2px solid var(--line);
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  background: none; border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 13px; margin-bottom: -2px;
+  font-family: 'Caveat', cursive;
+  font-size: 1rem; font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer; white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.tab:hover { color: var(--blue); }
+.tab.on { color: var(--blue); border-bottom-color: var(--blue); }
+.tab[data-op="bhaskara"].on { color: var(--purple); border-bottom-color: var(--purple); }
+
+/* ========== CONTROLS ROW ========== */
+.ctrl-row {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 20px; flex-wrap: wrap;
+}
+
+.ctrl-label {
+  font-size: .82rem; color: var(--ink2); margin-right: 2px;
+}
+
+.diff-btn {
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 3px 13px;
+  font-family: 'Kalam', cursive;
+  font-size: .82rem; color: var(--ink2);
+  cursor: pointer;
+  transition: all .2s;
+}
+.diff-btn:hover { border-color: var(--blue); color: var(--blue); }
+.diff-btn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+.ctrl-gap { flex: 1; }
+
+.timer-btn {
+  background: none;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-family: 'Kalam', cursive;
+  font-size: .82rem; color: var(--ink2);
+  cursor: pointer; transition: all .2s;
+}
+.timer-btn.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+.timer-val {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--orange); min-width: 46px;
+  display: none;
+}
+.timer-val.show { display: block; }
+
+/* ========== PROGRESS ========== */
+.prog-wrap {
+  position: relative; z-index: 2;
+  padding: 0 22px 8px;
+}
+.prog-bar {
+  height: 5px; background: var(--line);
+  border-radius: 3px; overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  border-radius: 3px;
+  transition: width .5s ease;
+  width: 0%;
+}
+
+/* ========== PROBLEM AREA ========== */
+.prob-area {
+  min-height: 280px;
+  padding: 18px 22px;
+  position: relative; z-index: 2;
+}
+
+.welcome {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--ink2);
+}
+.welcome h2 {
+  font-family: 'Caveat', cursive;
+  font-size: 2rem; color: var(--blue);
+  margin-bottom: 10px;
+}
+.welcome p { line-height: 1.7; }
+
+/* ========== PROBLEM BOX ========== */
+.prob-box {
+  background: rgba(255,255,255,.6);
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  padding: 20px 26px;
+  width: fit-content; min-width: 180px;
+  font-family: 'Kalam', cursive;
+  font-size: 2rem; line-height: 1.45;
+  text-align: right;
+  margin-bottom: 20px;
+}
+.pb-diff {
+  font-size: .82rem; margin-bottom: 8px;
+  text-align: left;
+}
+.pb-num { display: block; text-align: right; }
+.pb-op  { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.pb-sym { font-weight: 700; }
+.pb-line {
+  border: none; border-top: 3px solid var(--ink);
+  width: 100%; margin: 6px 0;
+}
+.pb-q { color: var(--ink2); }
+.pb-inline {
+  display: flex; align-items: center;
+  gap: 14px; font-size: 2rem;
+}
+
+/* ========== BHASKARA HEADER ========== */
+.bh-eq {
+  font-family: 'Kalam', cursive;
+  font-size: 1.55rem; color: var(--purple);
+  text-align: center;
+  padding: 16px;
+  background: rgba(123,94,167,.06);
+  border: 2px dashed rgba(123,94,167,.3);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+.bh-formula {
+  font-size: .9rem; color: var(--ink2);
+  padding: 10px 14px;
+  background: rgba(255,255,255,.55);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+/* ========== STEP INPUTS ========== */
+.steps { width: 100%; max-width: 520px; }
+
+.step-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px; padding: 9px 12px;
+  background: rgba(255,255,255,.5);
+  border-radius: 8px;
+  border-left: 3px solid var(--line);
+  transition: border-color .3s, background .3s;
+}
+.step-row.ok  { border-left-color: var(--green); background: rgba(58,143,102,.05); }
+.step-row.err { border-left-color: var(--red);   background: rgba(230,57,70,.05); }
+
+.step-lbl {
+  font-size: .97rem; color: var(--ink2); flex: 1;
+  min-width: 110px;
+}
+.step-lbl em { font-style: normal; font-size: .78rem; opacity: .65; }
+
+.step-inp {
+  width: 98px; padding: 5px 8px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-family: 'Kalam', cursive;
+  font-size: 1.1rem; text-align: center;
+  background: #fff; color: var(--ink);
+  outline: none; transition: all .2s;
+  -moz-appearance: textfield;
+}
+.step-inp::-webkit-outer-spin-button,
+.step-inp::-webkit-inner-spin-button { -webkit-appearance: none; }
+.step-inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(28,111,165,.14); }
+.step-inp.ok  { border-color: var(--green); background: rgba(58,143,102,.08); color: var(--green); }
+.step-inp.err { border-color: var(--red);   background: rgba(230,57,70,.08);  color: var(--red); }
+.step-inp:disabled { opacity: .7; }
+
+.step-fb { font-size: 1.2rem; min-width: 22px; }
+
+/* ========== SOLUTION BOX ========== */
+.sol-box {
+  background: rgba(58,143,102,.05);
+  border: 2px solid rgba(58,143,102,.3);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 14px;
+  font-family: 'Kalam', cursive;
+  line-height: 2;
+  display: none;
+  animation: slideDown .3s ease;
+}
+.sol-box.show { display: block; }
+.sol-box h3 {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem; color: var(--green);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sl { display: block; color: var(--ink); }
+.sl.hi { color: var(--green); font-weight: 700; }
+pre.sol-pre {
+  font-family: 'Kalam', cursive;
+  font-size: 1rem; line-height: 1.9;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* ========== ACTION BUTTONS ========== */
+.actions {
+  display: flex; gap: 9px; flex-wrap: wrap;
+  padding: 2px 22px 18px;
+  position: relative; z-index: 2;
+}
+
+.btn {
+  padding: 9px 18px;
+  border: none; border-radius: 8px;
+  font-family: 'Kalam', cursive;
+  font-size: .97rem; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: transform .15s, filter .15s;
+}
+.btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); filter: brightness(.95); }
+
+.btn-check { background: var(--blue); color: #fff; box-shadow: 0 3px 0 #155a88; }
+.btn-check:active { box-shadow: 0 1px 0 #155a88; }
+.btn-sol   { background: var(--green); color: #fff; box-shadow: 0 3px 0 #2a6a48; }
+.btn-next  { background: var(--orange); color: #fff; box-shadow: 0 3px 0 #c25a38; }
+.btn-quick { background: var(--yellow); color: var(--ink); box-shadow: 0 3px 0 #c8a010; }
+.btn-quick.on { outline: 3px solid var(--orange); }
+
+/* ========== SCORE PANEL ========== */
+.score-panel {
+  display: flex;
+  border-top: 2px solid var(--line);
+  position: relative; z-index: 2;
+}
+.sc-item {
+  flex: 1; text-align: center;
+  padding: 12px 8px;
+  border-right: 1px solid var(--line);
+}
+.sc-item:last-child { border-right: none; }
+.sc-num {
+  display: block;
+  font-family: 'Caveat', cursive;
+  font-size: 2rem; font-weight: 700; line-height: 1;
+}
+.sc-lbl { font-size: .72rem; color: var(--ink2); margin-top: 2px; }
+.sc-ok .sc-num   { color: var(--green); }
+.sc-err .sc-num  { color: var(--red); }
+.sc-tot .sc-num  { color: var(--blue); }
+.sc-str .sc-num  { color: var(--orange); }
+
+/* ========== TOAST ========== */
+.toast {
+  position: fixed; top: 18px; left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: var(--green); color: #fff;
+  padding: 12px 28px; border-radius: 50px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.4rem; font-weight: 700;
+  box-shadow: 0 5px 24px rgba(0,0,0,.28);
+  z-index: 9999;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.err  { background: var(--red); }
+.toast.warn { background: var(--orange); }
+
+/* ========== ANIMATIONS ========== */
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes pop {
+  0%,100% { transform: scale(1); }
+  50%  { transform: scale(1.12); }
+}
+.shake { animation: shake .4s ease; }
+.pop   { animation: pop .28s ease; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 580px) {
+  body { padding: 10px 6px; }
+  .binding { width: 30px; padding: 20px 0; gap: 22px; }
+  .ring { width: 20px; height: 20px; border-width: 2.5px; }
+  .ring::after { left: -5px; right: -5px; }
+  .logo { font-size: 1.6rem; }
+  .tab  { padding: 8px 9px; font-size: .88rem; }
+  .prob-box { font-size: 1.55rem; padding: 14px 16px; }
+  .prob-area { padding: 12px 14px; }
+  .actions { padding: 2px 14px 14px; gap: 6px; }
+  .btn { padding: 8px 13px; font-size: .88rem; }
+  .ctrl-row { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- Spiral Binding -->
+  <div class="binding" id="binding"></div>
+
+  <!-- Notebook Page -->
+  <div class="notebook">
+
+    <!-- Header -->
+    <header class="hdr">
+      <div class="logo">Math<em>Book</em> ✏️</div>
+      <div class="hdr-score">
+        <span class="hs-ok">✓ <span id="hOk">0</span></span>
+        <span class="hs-err">✗ <span id="hErr">0</span></span>
+        <span class="hs-str">🔥 <span id="hStr">0</span></span>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab on" data-op="add">➕ Adição</button>
+      <button class="tab"    data-op="sub">➖ Subtração</button>
+      <button class="tab"    data-op="mul">✖️ Multiplicação</button>
+      <button class="tab"    data-op="div">➗ Divisão</button>
+      <button class="tab"    data-op="bhaskara">∑ Bhaskara</button>
+    </div>
+
+    <!-- Controls -->
+    <div class="ctrl-row">
+      <span class="ctrl-label">Dificuldade:</span>
+      <button class="diff-btn on" data-d="easy">Fácil</button>
+      <button class="diff-btn"    data-d="medium">Médio</button>
+      <button class="diff-btn"    data-d="hard">Difícil</button>
+      <div class="ctrl-gap"></div>
+      <button class="timer-btn" id="timerBtn">⏱ Timer</button>
+      <div class="timer-val" id="timerVal">00:00</div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+
+    <!-- Problem Area -->
+    <div class="prob-area" id="probArea">
+      <div class="welcome">
+        <h2>✏️ Bora treinar!</h2>
+        <p>Escolha uma operação acima,<br>configure a dificuldade e clique em<br><strong>→ Próxima</strong> para começar.</p>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="actions">
+      <button class="btn btn-check" onclick="checkAnswers()">✓ Verificar</button>
+      <button class="btn btn-sol"   onclick="showSolution()">📖 Ver Resolução</button>
+      <button class="btn btn-next"  onclick="nextProblem()">→ Próxima</button>
+      <button class="btn btn-quick" id="quickBtn" onclick="toggleQuick()">⚡ Treino Rápido</button>
+    </div>
+
+    <!-- Score Panel -->
+    <div class="score-panel">
+      <div class="sc-item sc-ok">
+        <span class="sc-num" id="sOk">0</span>
+        <div class="sc-lbl">Acertos</div>
+      </div>
+      <div class="sc-item sc-err">
+        <span class="sc-num" id="sErr">0</span>
+        <div class="sc-lbl">Erros</div>
+      </div>
+      <div class="sc-item sc-tot">
+        <span class="sc-num" id="sTot">0</span>
+        <div class="sc-lbl">Total</div>
+      </div>
+      <div class="sc-item sc-str">
+        <span class="sc-num" id="sStr">0</span>
+        <div class="sc-lbl">Sequência</div>
+      </div>
+    </div>
+
+  </div><!-- /notebook -->
+</div><!-- /wrapper -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   MATHBOOK — Treino de Matemática
+   Operações: Adição, Subtração, Multiplicação, Divisão, Bhaskara
+   ===================================================== */
+
+// ── STATE ──────────────────────────────────────────
+const S = {
+  op: 'add',
+  diff: 'easy',
+  problem: null,
+  answered: false,
+  quick: false,
+  score: { ok: 0, err: 0, streak: 0, tot: 0 },
+  timer: { on: false, secs: 0, iv: null }
+};
+
+// ── AUDIO ──────────────────────────────────────────
+let actx;
+function audio() { return actx || (actx = new (window.AudioContext || window.webkitAudioContext)()); }
+
+function beep(type) {
+  try {
+    const ctx = audio();
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    if (type === 'ok') {
+      osc.frequency.setValueAtTime(523, t);
+      osc.frequency.setValueAtTime(659, t+.1);
+      osc.frequency.setValueAtTime(784, t+.2);
+      g.gain.setValueAtTime(.12, t);
+      g.gain.exponentialRampToValueAtTime(.001, t+.55);
+      osc.start(t); osc.stop(t+.55);
+    } else if (type === 'err') {
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.setValueAtTime(200, t+.15);
+      g.gain.setValueAtTime(.12, t);
+      g.gain.exponentialRampToValueAtTime(.001, t+.4);
+      osc.start(t); osc.stop(t+.4);
+    } else {
+      osc.frequency.setValueAtTime(700, t);
+      g.gain.setValueAtTime(.05, t);
+      g.gain.exponentialRampToValueAtTime(.001, t+.1);
+      osc.start(t); osc.stop(t+.1);
+    }
+  } catch(e) {}
+}
+
+// ── TIMER ──────────────────────────────────────────
+function toggleTimer() {
+  S.timer.on = !S.timer.on;
+  const btn = document.getElementById('timerBtn');
+  const val = document.getElementById('timerVal');
+  btn.classList.toggle('on', S.timer.on);
+  val.classList.toggle('show', S.timer.on);
+  if (!S.timer.on) stopTimer();
+  beep('click');
+}
+
+function startTimer() {
+  if (!S.timer.on) return;
+  stopTimer();
+  S.timer.secs = 0;
+  S.timer.iv = setInterval(() => { S.timer.secs++; renderTimer(); }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(S.timer.iv); S.timer.iv = null;
+}
+
+function renderTimer() {
+  const s = S.timer.secs;
+  document.getElementById('timerVal').textContent =
+    String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+// ── HELPERS ────────────────────────────────────────
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+function numRange(d) {
+  return d === 'easy' ? [2,9] : d === 'medium' ? [11,59] : [21,199];
+}
+
+// Format number with sign for expressions: +3 / -3 / (nothing for 0)
+function sgn(n, forceSign=false) {
+  if (n === 0) return '0';
+  return (forceSign && n > 0 ? '+' : '') + n;
+}
+
+// Build equation string: ax² + bx + c
+function eqStr(a, b, c) {
+  let s = '';
+  // ax² part
+  if (a === 1) s += 'x²';
+  else if (a === -1) s += '−x²';
+  else s += (a < 0 ? '−' + Math.abs(a) : a) + 'x²';
+  // bx part
+  if (b !== 0) {
+    if (b === 1) s += ' + x';
+    else if (b === -1) s += ' − x';
+    else if (b > 0) s += ` + ${b}x`;
+    else s += ` − ${Math.abs(b)}x`;
+  }
+  // c part
+  if (c !== 0) {
+    if (c > 0) s += ` + ${c}`;
+    else s += ` − ${Math.abs(c)}`;
+  }
+  return s + ' = 0';
+}
+
+// ── PROBLEM GENERATORS ─────────────────────────────
+
+function genAdd(d) {
+  const [lo,hi] = numRange(d);
+  const a = rnd(lo, hi), b = rnd(lo, hi);
+  const ans = a + b;
+  const uA = a%10, uB = b%10, uSum = uA+uB, carry = Math.floor(uSum/10);
+  const dA = Math.floor((a%100)/10), dB = Math.floor((b%100)/10);
+  const dSum = dA + dB + carry;
+  return {
+    type:'add', a, b, answer: ans,
+    steps: {
+      easy:   [{lbl:`${a} + ${b} =`, ans, id:'res'}],
+      medium: [
+        {lbl:`Unidades (${uA}+${uB}) =`, ans: uSum, id:'units', hint:'(pode gerar carry)'},
+        {lbl:`Resultado final =`, ans, id:'res'}
+      ],
+      hard:   [
+        {lbl:`Unidades (${uA}+${uB}) =`, ans: uSum, id:'units'},
+        {lbl:`Dezenas ${carry?'(+carry '+carry+') ':''}(${dA}+${dB}) =`, ans: dSum, id:'tens'},
+        {lbl:`Resultado final =`, ans, id:'res'}
+      ]
+    }
+  };
+}
+
+function genSub(d) {
+  const [lo,hi] = numRange(d);
+  let a = rnd(lo+5, hi), b = rnd(lo, a-1);
+  const ans = a - b;
+  const uA = a%10, uB = b%10;
+  const borrow = uA < uB;
+  const uRes = borrow ? uA+10-uB : uA-uB;
+  const dA = Math.floor((a%100)/10), dB = Math.floor((b%100)/10);
+  const dRes = dA - dB - (borrow?1:0);
+  return {
+    type:'sub', a, b, answer: ans,
+    steps: {
+      easy:   [{lbl:`${a} − ${b} =`, ans, id:'res'}],
+      medium: [
+        {lbl:`Unidades (${uA}−${uB}${borrow?' + 10':''}) =`, ans: uRes, id:'units', hint: borrow?'emprestou!':''},
+        {lbl:`Resultado final =`, ans, id:'res'}
+      ],
+      hard:   [
+        {lbl:`Unidades (${uA}−${uB}${borrow?' +10':''}) =`, ans: uRes, id:'units'},
+        {lbl:`Dezenas (${dA}−${dB}${borrow?'−1 carry':''}) =`, ans: dRes, id:'tens'},
+        {lbl:`Resultado final =`, ans, id:'res'}
+      ]
+    }
+  };
+}
+
+function genMul(d) {
+  let a, b;
+  if (d === 'easy')   { a = rnd(2,9);  b = rnd(2,9);  }
+  if (d === 'medium') { a = rnd(11,49); b = rnd(11,29); }
+  if (d === 'hard')   { a = rnd(12,99); b = rnd(12,49); }
+  const b0 = b%10, b1 = Math.floor(b/10);
+  const p1 = a*b0, p2 = a*b1;
+  const ans = a*b;
+  return {
+    type:'mul', a, b, p1, p2, answer: ans,
+    steps: {
+      easy:   [{lbl:`${a} × ${b} =`, ans, id:'res'}],
+      medium: [
+        {lbl:`${a} × ${b0} (unidades) =`, ans: p1, id:'p1'},
+        {lbl:`${a} × ${b1} (dezenas) =`, ans: p2, id:'p2', hint:`×10 = ${p2*10}`},
+        {lbl:`Resultado final =`, ans, id:'res'}
+      ],
+      hard:   [
+        {lbl:`${a} × ${b0} (unidades) =`, ans: p1, id:'p1'},
+        {lbl:`${a} × ${b1} (dezenas) =`, ans: p2, id:'p2'},
+        {lbl:`${p1} + ${p2}×10 = ${p1}+${p2*10} =`, ans, id:'res'}
+      ]
+    }
+  };
+}
+
+function genDiv(d) {
+  let div, quot, rem;
+  if (d === 'easy')   { div = rnd(2,9);  quot = rnd(2,9);  rem = 0; }
+  if (d === 'medium') { div = rnd(3,12); quot = rnd(10,30); rem = rnd(0, div-1); }
+  if (d === 'hard')   { div = rnd(11,25); quot = rnd(10,50); rem = rnd(0, div-1); }
+  const dvd = div*quot + rem;
+  const chk = div*quot;
+  return {
+    type:'div', a:dvd, b:div, quotient:quot, remainder:rem, answer:quot,
+    steps: {
+      easy:   [{lbl:`${dvd} ÷ ${div} =`, ans:quot, id:'res'}],
+      medium: [
+        {lbl:`Quociente =`, ans:quot, id:'res'},
+        {lbl:`Resto =`, ans:rem, id:'rem'}
+      ],
+      hard:   [
+        {lbl:`Quociente =`, ans:quot, id:'res'},
+        {lbl:`${div} × ${quot} =`, ans:chk, id:'chk', hint:'(verificação)'},
+        {lbl:`Resto (${dvd}−${chk}) =`, ans:rem, id:'rem'}
+      ]
+    }
+  };
+}
+
+function genBhaskara(d) {
+  let x1, x2, a;
+  if (d === 'easy')   { x1=rnd(-5,5);   x2=rnd(-5,5);   a=1; }
+  if (d === 'medium') { x1=rnd(-8,8);   x2=rnd(-8,8);   a=rnd(1,3); }
+  if (d === 'hard')   { x1=rnd(-12,12); x2=rnd(-12,12); a=rnd(1,5); }
+  // Sort so x1 ≥ x2
+  if (x1 < x2) [x1,x2] = [x2,x1];
+  const b = -a*(x1+x2);
+  const c = a*x1*x2;
+  const delta = b*b - 4*a*c; // = a²(x1-x2)²
+  const b2 = b*b, fac = 4*a*c;
+  return {
+    type:'bhaskara', a, b, c, delta, x1, x2, answer:x1,
+    steps: {
+      easy: [
+        {lbl:'Δ = b² − 4ac =', ans:delta, id:'delta'},
+        {lbl:'x₁ (maior raiz) =', ans:x1, id:'x1'},
+        {lbl:'x₂ (menor raiz) =', ans:x2, id:'x2'}
+      ],
+      medium: [
+        {lbl:'Δ = b² − 4ac =', ans:delta, id:'delta'},
+        {lbl:'x₁ = (−b + √Δ) / 2a =', ans:x1, id:'x1'},
+        {lbl:'x₂ = (−b − √Δ) / 2a =', ans:x2, id:'x2'}
+      ],
+      hard: [
+        {lbl:`b² = (${b})² =`, ans:b2, id:'b2'},
+        {lbl:`4ac = 4×${a}×${c} =`, ans:fac, id:'fac'},
+        {lbl:'Δ = b² − 4ac =', ans:delta, id:'delta'},
+        {lbl:'x₁ = (−b + √Δ) / 2a =', ans:x1, id:'x1'},
+        {lbl:'x₂ = (−b − √Δ) / 2a =', ans:x2, id:'x2'}
+      ]
+    }
+  };
+}
+
+const GEN = { add:genAdd, sub:genSub, mul:genMul, div:genDiv, bhaskara:genBhaskara };
+
+// ── RENDER PROBLEM ─────────────────────────────────
+function renderProblem(p) {
+  const steps = p.steps[S.diff];
+  const area = document.getElementById('probArea');
+
+  // Build header HTML
+  let head = '';
+  if (p.type === 'bhaskara') {
+    head = renderBhaskaraHead(p);
+  } else {
+    head = renderVerticalHead(p);
+  }
+
+  // Build step rows
+  const rows = steps.map((st, i) => `
+    <div class="step-row" id="sr_${st.id}">
+      <span class="step-lbl">${st.lbl}${st.hint ? ' <em>'+st.hint+'</em>' : ''}</span>
+      <input class="step-inp" type="number" id="si_${st.id}" placeholder="?"
+        autocomplete="off"
+        onkeydown="kd(event,'${st.id}',${i},${steps.length-1})">
+      <span class="step-fb" id="sf_${st.id}"></span>
+    </div>
+  `).join('');
+
+  area.innerHTML = `
+    <div>${head}</div>
+    <div class="steps">${rows}</div>
+    <div class="sol-box" id="solBox">
+      <h3>📝 Resolução Passo a Passo</h3>
+      <div id="solContent"></div>
+    </div>
+  `;
+
+  // Focus first input
+  setTimeout(() => {
+    const fi = document.getElementById('si_' + steps[0].id);
+    if (fi) fi.focus();
+  }, 80);
+
+  startTimer();
+}
+
+function renderVerticalHead(p) {
+  const SYM = { add:'+', sub:'−', mul:'×', div:'÷' };
+  const COL = { add:'#3a8f66', sub:'#e63946', mul:'#1c6fa5', div:'#f4845f' };
+  const sym = SYM[p.type], col = COL[p.type];
+  const dlbl = {easy:'🟢 Fácil', medium:'🟡 Médio', hard:'🔴 Difícil'}[S.diff];
+
+  if (p.type === 'div') {
+    return `
+      <div class="prob-box" style="border-color:${col}44; margin-bottom:18px;">
+        <div class="pb-diff" style="color:${col}">${dlbl}</div>
+        <div class="pb-inline" style="font-family:'Kalam',cursive">
+          <span>${p.a}</span>
+          <span class="pb-sym" style="color:${col}">${sym}</span>
+          <span>${p.b}</span>
+          <span style="color:var(--ink2)">=</span>
+          <span class="pb-q">?</span>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="prob-box" style="border-color:${col}44; margin-bottom:18px;">
+      <div class="pb-diff" style="color:${col}">${dlbl}</div>
+      <span class="pb-num">${p.a}</span>
+      <div class="pb-op">
+        <span class="pb-sym" style="color:${col}">${sym}</span>
+        <span>${p.b}</span>
+      </div>
+      <hr class="pb-line">
+      <span class="pb-num pb-q">?</span>
+    </div>`;
+}
+
+function renderBhaskaraHead(p) {
+  const dlbl = {easy:'🟢 Fácil', medium:'🟡 Médio', hard:'🔴 Difícil'}[S.diff];
+  return `
+    <div class="bh-eq">
+      <div style="font-size:.85rem;margin-bottom:8px;opacity:.7">${dlbl} — Encontre as raízes:</div>
+      <div>${eqStr(p.a, p.b, p.c)}</div>
+      <div style="font-size:.8rem;margin-top:8px;opacity:.65">a = ${p.a} &nbsp; b = ${p.b} &nbsp; c = ${p.c}</div>
+    </div>
+    <div class="bh-formula">
+      <strong>Fórmula de Bhaskara:</strong><br>
+      Δ = b² − 4ac<br>
+      x = (−b ± √Δ) / 2a
+    </div>`;
+}
+
+// ── KEYBOARD NAVIGATION ────────────────────────────
+function kd(e, id, idx, last) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (idx < last) {
+    const steps = S.problem.steps[S.diff];
+    const nxt = document.getElementById('si_' + steps[idx+1].id);
+    if (nxt) nxt.focus();
+  } else {
+    checkAnswers();
+  }
+}
+
+// ── CHECK ANSWERS ──────────────────────────────────
+function checkAnswers() {
+  if (!S.problem || S.answered) return;
+  const steps = S.problem.steps[S.diff];
+  let allOk = true, allFilled = true;
+
+  steps.forEach(st => {
+    const inp = document.getElementById('si_' + st.id);
+    const row = document.getElementById('sr_' + st.id);
+    const fb  = document.getElementById('sf_' + st.id);
+    const val = inp.value.trim();
+
+    if (val === '') { allFilled = false; return; }
+
+    const num = parseFloat(val);
+    const ok  = num === st.ans;
+
+    inp.classList.toggle('ok',  ok);
+    inp.classList.toggle('err', !ok);
+    row.classList.toggle('ok',  ok);
+    row.classList.toggle('err', !ok);
+    fb.textContent = ok ? '✓' : '✗';
+    fb.style.color = ok ? 'var(--green)' : 'var(--red)';
+
+    if (!ok) allOk = false;
+  });
+
+  if (!allFilled) { toast('⚠️ Preencha todos os campos!', 'warn'); return; }
+
+  S.answered = true;
+  stopTimer();
+
+  if (allOk) {
+    S.score.ok++; S.score.streak++; S.score.tot++;
+    beep('ok');
+    toast('🎉 Correto! Muito bem!', 'ok');
+    if (S.quick) setTimeout(nextProblem, 1500);
+  } else {
+    S.score.err++; S.score.streak = 0; S.score.tot++;
+    beep('err');
+    toast('❌ Resposta errada!', 'err');
+    // Shake the wrong inputs
+    steps.forEach(st => {
+      const inp = document.getElementById('si_'+st.id);
+      if (inp && inp.classList.contains('err')) {
+        inp.classList.remove('shake');
+        void inp.offsetWidth;
+        inp.classList.add('shake');
+      }
+    });
+  }
+  updateScore();
+}
+
+// ── SHOW SOLUTION ──────────────────────────────────
+function showSolution() {
+  if (!S.problem) return;
+  if (!S.answered) {
+    S.score.err++; S.score.streak=0; S.score.tot++;
+    S.answered = true;
+    stopTimer();
+    updateScore();
+  }
+  const box = document.getElementById('solBox');
+  const con = document.getElementById('solContent');
+  con.innerHTML = buildSol(S.problem);
+  box.classList.add('show');
+  box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  beep('click');
+}
+
+function buildSol(p) {
+  switch(p.type) {
+    case 'add':      return solAdd(p);
+    case 'sub':      return solSub(p);
+    case 'mul':      return solMul(p);
+    case 'div':      return solDiv(p);
+    case 'bhaskara': return solBhaskara(p);
+  }
+}
+
+function solAdd(p) {
+  const carry = Math.floor(((p.a%10)+(p.b%10))/10);
+  return `<pre class="sol-pre">  ${p.a}
++ ${p.b}
+──────${carry?'\n  carry: '+carry+' na coluna seguinte':''}
+<span class="sl hi">= ${p.answer}</span></pre>`;
+}
+
+function solSub(p) {
+  const borrow = (p.a%10) < (p.b%10);
+  return `<pre class="sol-pre">  ${p.a}
+− ${p.b}
+──────${borrow?'\n  (emprestou 1 dezena)':''}
+<span class="sl hi">= ${p.answer}</span></pre>`;
+}
+
+function solMul(p) {
+  const b0 = p.b%10, b1 = Math.floor(p.b/10);
+  if (p.b < 10) {
+    return `<pre class="sol-pre">  ${p.a}
+× ${p.b}
+──────
+<span class="sl hi">= ${p.answer}</span></pre>`;
+  }
+  return `<pre class="sol-pre">     ${p.a}
+  ×  ${p.b}
+  ──────
+     ${p.p1}   ← ${p.a} × ${b0}
+   ${p.p2}0   ← ${p.a} × ${b1} (×10)
+  ──────
+<span class="sl hi">   = ${p.answer}</span></pre>`;
+}
+
+function solDiv(p) {
+  return `<pre class="sol-pre">${p.a} ÷ ${p.b}
+──────────────
+${p.b} × ${p.quotient} = ${p.b*p.quotient}
+${p.a} − ${p.b*p.quotient} = ${p.remainder}
+──────────────
+<span class="sl hi">Quociente: ${p.quotient}
+Resto: ${p.remainder}</span></pre>`;
+}
+
+function solBhaskara(p) {
+  const sqD = Math.sqrt(p.delta);
+  const neg_b = -p.b;
+  return `<pre class="sol-pre">Equação: ${eqStr(p.a, p.b, p.c)}
+──────────────────────
+<strong>1) Calcular Δ:</strong>
+Δ = b² − 4ac
+Δ = (${p.b})² − 4×${p.a}×${p.c}
+Δ = ${p.b*p.b} − ${4*p.a*p.c}
+<span class="sl hi">Δ = ${p.delta}</span>
+──────────────────────
+<strong>2) Calcular as raízes:</strong>
+x = (−b ± √Δ) / 2a
+x = (${neg_b} ± √${p.delta}) / ${2*p.a}
+x = (${neg_b} ± ${sqD}) / ${2*p.a}
+──────────────────────
+<span class="sl hi">x₁ = (${neg_b} + ${sqD}) / ${2*p.a} = ${p.x1}
+x₂ = (${neg_b} − ${sqD}) / ${2*p.a} = ${p.x2}</span></pre>`;
+}
+
+// ── NEXT PROBLEM ───────────────────────────────────
+function nextProblem() {
+  S.answered = false;
+  const p = GEN[S.op](S.diff);
+  S.problem = p;
+  renderProblem(p);
+  beep('click');
+}
+
+// ── QUICK TRAIN ────────────────────────────────────
+function toggleQuick() {
+  S.quick = !S.quick;
+  const btn = document.getElementById('quickBtn');
+  btn.classList.toggle('on', S.quick);
+  btn.textContent = S.quick ? '⚡ Treino Rápido ON' : '⚡ Treino Rápido';
+  toast(S.quick ? '⚡ Treino Rápido ativado! Acertou → avança auto.' : 'Treino Rápido desativado.', S.quick?'ok':'warn');
+  beep('click');
+}
+
+// ── SCORE ──────────────────────────────────────────
+function updateScore() {
+  const sc = S.score;
+  document.getElementById('sOk').textContent  = sc.ok;
+  document.getElementById('sErr').textContent = sc.err;
+  document.getElementById('sTot').textContent = sc.tot;
+  document.getElementById('sStr').textContent = sc.streak;
+  document.getElementById('hOk').textContent  = sc.ok;
+  document.getElementById('hErr').textContent = sc.err;
+  document.getElementById('hStr').textContent = sc.streak;
+  const pct = sc.tot > 0 ? Math.round((sc.ok / sc.tot) * 100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  // Animate streak
+  if (sc.streak > 0 && sc.streak % 3 === 0) {
+    const el = document.getElementById('sStr');
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────
+let toastTid;
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast';
+  if (type === 'err')  el.classList.add('err');
+  if (type === 'warn') el.classList.add('warn');
+  el.classList.add('show');
+  clearTimeout(toastTid);
+  toastTid = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── BINDING RINGS ──────────────────────────────────
+function buildBinding() {
+  const el = document.getElementById('binding');
+  const n  = Math.max(6, Math.floor(window.innerHeight / 52));
+  for (let i = 0; i < n; i++) {
+    const r = document.createElement('div');
+    r.className = 'ring';
+    el.appendChild(r);
+  }
+}
+
+// ── TAB / DIFF EVENT LISTENERS ─────────────────────
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    t.classList.add('on');
+    S.op = t.dataset.op;
+    S.problem = null; S.answered = false;
+    document.getElementById('probArea').innerHTML = `
+      <div class="welcome">
+        <h2>${t.textContent}</h2>
+        <p>Clique em <strong>→ Próxima</strong> para começar!</p>
+      </div>`;
+    beep('click');
+  });
+});
+
+document.querySelectorAll('.diff-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    S.diff = b.dataset.d;
+    beep('click');
+  });
+});
+
+document.getElementById('timerBtn').addEventListener('click', toggleTimer);
+
+// ── INIT ───────────────────────────────────────────
+buildBinding();
+updateScore();
+
+// Start with a first problem auto-generated on click of Próxima
+// (user must click to begin intentionally)
+</script>
+</body>
+</html>
